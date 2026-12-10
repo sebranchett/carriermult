@@ -75,3 +75,6 @@ So far, it has been used on the following systems:
 
 > [!WARNING]
 > Since the introduction of the DelftBlue 2026 stack, the Abinit example is no longer working.
+
+> [!WARNING]
+> If Abinit is used to calculate the band structure, it is not currently possible to study defects.
