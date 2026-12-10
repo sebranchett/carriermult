@@ -138,12 +138,8 @@ def Umklapp(k):
     k_new = np.copy(k)
     k_new = k2frac(k_new[:3])
 
-    for i, kx in enumerate(k_new):
-        if abs(kx) > 0.5:
-            k_new[i] = kx + 1 * np.sign(kx) * (np.sign(kx) * -1 *
-                                               ((kx - 0.5) // (1) + 1))
-        if abs(k_new[i] + 0.5) < 1E-6:
-            k_new[i] = 0.5
+    k_new = (k_new + 0.5) % 1.0 - 0.5
+    k_new[np.isclose(k_new, -0.5, atol=1e-6)] = 0.5
 
     k_new = frac2k(k_new)
     return k_new
