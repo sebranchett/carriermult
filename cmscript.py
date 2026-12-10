@@ -228,28 +228,27 @@ def calculate_CM_transitions(
                     kpoints[:, -1] <= above
                 )
             )
-            if a[0].shape[0] == 0:
+            indices = a[0]
+            if indices.size == 0:
                 print(
                     f'{k2frac(kpoints[i, :])} + {k2frac(kpoints[ii, :])} - '
                     f'{k2frac(kpoints[f, :])} = {k2frac(kff)}'
                 )
                 # print(f'Mismatching k-point: {k2frac(kff)}\n')
-            for ff in a[0]:
-                # this may be improved with a np.find function. Find index of
-                # values between range
-                # if kpoints[ff, -1] - kff[-1] < ktol:
-                # if not check_moment(i,f,ii,ff,ktol):
-                if not (kpoints[ff, :3] - kff[:3] < 1E-6).all():
-                    if ff == a[0][-1]:
-                        print(
-                            f'{k2frac(kpoints[i, :])} + '
-                            f'{k2frac(kpoints[ii, :])} - '
-                            f'{k2frac(kpoints[f, :])} = '
-                            f'{k2frac(kff)}'
-                        )
-                        print('Warning: No matching k value found')
-                    continue
-                else:
+            else:
+                # Vectorized check on only the candidate rows in `indices`
+                diff_mask = np.any(np.abs(kpoints[indices, :3] - kff[:3])
+                                   < 1e-6, axis=1)
+                valid_ff = indices[diff_mask]
+                if valid_ff.size == 0:
+                    print(
+                        f'{k2frac(kpoints[i, :])} + '
+                        f'{k2frac(kpoints[ii, :])} - '
+                        f'{k2frac(kpoints[f, :])} = '
+                        f'{k2frac(kff)}'
+                    )
+                    print('Warning: No matching k value found')
+                for ff in valid_ff:
                     ktransition = np.array([[i, f, ii, ff]])
 
                     if save_kfile:
@@ -839,6 +838,7 @@ if __name__ == "__main__":      # This is needed if you want to import
             sys.exit()
         reciprocal_lattice, reciprocal_lattice_inv, \
             kpoints, energies = load_abinit_nc_file(abinit_file)
+        CM_BG = TrueBG
     else:
         # check yambo_dir/yambo_file exists
         yambo_file_path = path.join(yambo_dir, yambo_file)
